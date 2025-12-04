@@ -2,9 +2,16 @@ from django.db import models
 
 # Create your models here.
 
-import uuid
+import uuid as stdlib_uuid
+from uuid_utils import uuid7 as uuid_utils_uuid7
 from django.db import models
 from django.conf import settings
+
+
+# Wrapper function to ensure UUID7 is compatible with Django's UUIDField
+def uuid7():
+    """Generate a UUID7 and convert it to standard Python UUID."""
+    return stdlib_uuid.UUID(str(uuid_utils_uuid7()))
 
 
 class Order(models.Model):
@@ -24,7 +31,7 @@ class Order(models.Model):
 
     # --- Identificación y Cliente ---
     order_number = models.UUIDField(
-        default=uuid.uuid4,
+        default=uuid7,
         editable=False,
         unique=True,
         db_index=True,

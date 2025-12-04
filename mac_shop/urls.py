@@ -14,22 +14,39 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+from shipping.views import (CountryViewSet, StateViewSet, MunicipalityViewSet,
+                            CityViewSet, ZipcodeViewSet, SettlementTypeViewSet,
+                            SettlementViewSet, DireccionViewSet)
+from payments.views import (PaymentProcessorViewSet, PaymentViewSet,
+                            StoredPaymentMethodViewSet, stripe_webhook)
+from orders.views import OrderViewSet, OrderItemViewSet
+from shopping.views import CartViewSet, CartItemViewSet
+from products.views import (CategoryViewSet, ProductOptionViewSet,
+                            ProductOptionValueViewSet, ProductViewSet, VariantViewSet)
 from django.contrib import admin
 from django.urls import include, path
 
 from rest_framework import routers
+from rest_framework_simplejwt.views import (
+    TokenRefreshView,
+    TokenVerifyView,
+)
+
+from mac_shop.serializers import EmailTokenObtainPairSerializer
+from mac_shop.views import UserViewSet
+from rest_framework_simplejwt.views import TokenObtainPairView
+
+
+class EmailTokenObtainPairView(TokenObtainPairView):
+    serializer_class = EmailTokenObtainPairSerializer
+
 
 # Import all viewsets
-from products.views import (CategoryViewSet, ProductOptionViewSet,
-                            ProductOptionValueViewSet, ProductViewSet, VariantViewSet)
-from shopping.views import CartViewSet, CartItemViewSet
-from orders.views import OrderViewSet, OrderItemViewSet
-from payments.views import PaymentProcessorViewSet, PaymentViewSet, StoredPaymentMethodViewSet
-from shipping.views import (CountryViewSet, StateViewSet, MunicipalityViewSet,
-                            CityViewSet, ZipcodeViewSet, SettlementTypeViewSet,
-                            SettlementViewSet, DireccionViewSet)
 
 router = routers.DefaultRouter()
+
+# User endpoint
+router.register(r'users', UserViewSet, basename='user')
 
 # Products app
 router.register(r'categories', CategoryViewSet)
@@ -65,6 +82,13 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     # REST API
     path('api/', include(router.urls)),
-    # REST API auth
+    # REST API session auth (browsable API)
     path('api/auth/', include('rest_framework.urls', namespace='rest_framework')),
+    # JWT Authentication endpoints
+    path('api/token/', EmailTokenObtainPairView.as_view(),
+         name='token_obtain_pair'),
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('api/token/verify/', TokenVerifyView.as_view(), name='token_verify'),
+    # Stripe Webhook
+    path('api/payments/stripe/webhook/', stripe_webhook, name='stripe_webhook'),
 ]

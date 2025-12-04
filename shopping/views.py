@@ -9,6 +9,7 @@ from .serializers import CartSerializer, CartItemSerializer
 class CartViewSet(viewsets.ModelViewSet):
     """
     ViewSet for managing shopping carts.
+    Routes: /api/carts/{uuid}/
     """
     queryset = Cart.objects.prefetch_related(
         'items', 'items__variant', 'items__variant__product'
@@ -16,9 +17,21 @@ class CartViewSet(viewsets.ModelViewSet):
     serializer_class = CartSerializer
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ['user']
+    lookup_field = 'id'
+    lookup_value_regex = '[0-9a-f-]+'
+
+    def perform_create(self, serializer):
+        """
+        Automatically set the user when creating a cart.
+        """
+        # Set user to the authenticated user if they are logged in
+        if self.request.user.is_authenticated:
+            serializer.save(user=self.request.user)
+        else:
+            serializer.save()
 
     @action(detail=True, methods=['post'])
-    def add_item(self, request, pk=None):
+    def add_item(self, request, id=None):
         """
         Add or update an item in the cart.
         """
@@ -46,7 +59,7 @@ class CartViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
 
     @action(detail=True, methods=['post'])
-    def remove_item(self, request, pk=None):
+    def remove_item(self, request, id=None):
         """
         Remove an item from the cart.
         """

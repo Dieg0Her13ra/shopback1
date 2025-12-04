@@ -33,4 +33,4 @@ class CartSerializer(serializers.ModelSerializer):
         model = Cart
         fields = ['id', 'uuid', 'user', 'items', 'total_items',
                   'total_cost', 'created_at', 'updated_at']
-        read_only_fields = ['uuid', 'user', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'uuid', 'user', 'created_at', 'updated_at']
